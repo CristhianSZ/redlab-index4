@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RedLab — Laboratorio de Periodismo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800;1,900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #F9C80E;
+      --surface: #ffffff;
+      --fg: #0a0a0a;
+      --muted: #4a4a4a;
+      --border: #1a1a1a;
+      --accent: #F9C80E;
+      --accent-dark: #c9a000;
+      --accent-bg: #0a0a0a;
+      --font-display: 'Playfair Display', serif;
+      --font-body: 'Libre Franklin', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      color: var(--fg);
+      background: var(--surface);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .stage {
+      height: 100vh;
+      position: relative;
+    }
+
+    .sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .hero-content {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+      padding: 2rem;
+    }
+
+    .hero-title-wrapper {
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-lab {
+      font-family: var(--font-body);
+      font-weight: 900;
+      font-size: clamp(60px, 15vw, 240px);
+      text-transform: uppercase;
+      letter-spacing: -0.04em;
+      line-height: 0.9;
+      color: var(--fg);
+      display: block;
+    }
+
+    .hero-de {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 800;
+      font-size: clamp(28px, 5vw, 72px);
+      color: var(--fg);
+      display: block;
+      margin-top: -0.1em;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-redlab {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: clamp(18px, 3vw, 36px);
+      color: var(--fg);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-top: 1.5rem;
+    }
+
+    .hero-gni {
+      font-family: var(--font-body);
+      font-weight: 400;
+      font-size: clamp(12px, 1.5vw, 18px);
+      color: var(--fg);
+      margin-top: 0.5rem;
+      letter-spacing: 0.08em;
+    }
+
+    .hero-logos {
+      display: flex;
+      gap: 16px;
+      margin-top: 2rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-logo {
+      background: var(--fg);
+      color: var(--surface);
+      padding: 10px 20px;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: clamp(11px, 1.2vw, 14px);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .hero-geo {
+      position: absolute;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .geo-circle {
+      border-radius: 50%;
+      border: 3px solid var(--fg);
+    }
+
+    .geo-1 {
+      width: 180px; height: 180px;
+      top: 8%; left: 5%;
+    }
+
+    .geo-2 {
+      width: 120px; height: 120px;
+      bottom: 15%; right: 8%;
+    }
+
+    .geo-3 {
+      width: 80px; height: 80px;
+      top: 20%; right: 12%;
+      background: var(--fg);
+    }
+
+    .geo-rect {
+      position: absolute;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .geo-4 {
+      width: 200px; height: 60px;
+      border: 3px solid var(--fg);
+      bottom: 10%; left: 10%;
+      transform: rotate(-12deg);
+    }
+
+    .geo-5 {
+      width: 100px; height: 100px;
+      background: var(--surface);
+      top: 12%; right: 20%;
+      opacity: 0.3;
+    }
+
+    .geo-6 {
+      width: 140px; height: 30px;
+      border: 3px solid var(--fg);
+      top: 30%; left: 3%;
+      transform: rotate(5deg);
+    }
+
+    .reveal {
+      position: absolute;
+      inset: 0;
+      background: var(--surface);
+      clip-path: polygon(0 0, 0% 0, 0% 100%, 0 100%);
+      z-index: 3;
+      overflow: hidden;
+    }
+
+    .reveal-inner {
+      padding: 80px 5% 60px;
+      will-change: transform;
+    }
+
+    .section-title {
+      font-family: var(--font-body);
+      font-weight: 900;
+      font-size: clamp(32px, 5vw, 56px);
+      text-transform: uppercase;
+      letter-spacing: -0.03em;
+      margin-bottom: 40px;
+      color: var(--fg);
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      grid-auto-flow: dense;
+      gap: 20px;
+      counter-reset: investigation-card;
+    }
+
+    .note-card {
+      position: relative;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      grid-column: span var(--card-span, 4);
+      transition: transform 0.3s ease, border-color 0.3s ease;
+      opacity: 0;
+      transform: translate(0, 0);
+      counter-increment: investigation-card;
+    }
+
+    .note-card::after {
+      content: counter(investigation-card, decimal-leading-zero);
+      position: absolute;
+      right: 14px;
+      bottom: 2px;
+      z-index: 0;
+      color: rgba(17, 17, 17, 0.055);
+      font-size: clamp(44px, 5vw, 72px);
+      font-weight: 900;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+
+    .note-card:hover {
+      transform: translateY(-4px) !important;
+      border-color: var(--accent);
+    }
+
+    .card-slot--compact { --card-span: 3; }
+    .card-slot--medium { --card-span: 4; }
+    .card-slot--secondary { --card-span: 5; }
+    .card-slot--featured { --card-span: 6; }
+    .card-slot--wide { --card-span: 7; }
+    .card-slot--lead { --card-span: 9; }
+
+    .card-img-wrap {
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+      aspect-ratio: 16/10;
+      background: #ccc;
+    }
+
+    .card-slot--featured .card-img-wrap,
+    .card-slot--lead .card-img-wrap {
+      aspect-ratio: 16/9;
+    }
+
+    .card-slot--compact .card-img-wrap {
+      aspect-ratio: 4/5;
+    }
+
+    .card-slot--secondary .card-img-wrap {
+      aspect-ratio: 4/3;
+    }
+
+    .card-slot--wide .card-img-wrap {
+      aspect-ratio: 16/9;
+    }
+
+    .card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: grayscale(1) contrast(1.2);
+      transition: filter 0.5s ease;
+    }
+
+    .card-img-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--accent);
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      pointer-events: none;
+    }
+
+    .note-card:hover .card-img {
+      filter: none;
+    }
+
+    .note-card:hover .card-img-overlay {
+      opacity: 0.2;
+    }
+
+    .card-category {
+      background: var(--accent);
+      color: var(--fg);
+      font-family: var(--font-body);
+      font-weight: 800;
+      font-size: clamp(11px, 1vw, 13px);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      padding: 8px 16px;
+      width: 100%;
+    }
+
+    .card-body {
+      padding: 18px;
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-height: 220px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-slot--featured .card-body,
+    .card-slot--compact .card-body { min-height: 250px; }
+
+    .card-slot--secondary .card-body,
+    .card-slot--wide .card-body { min-height: 260px; }
+
+    .card-title {
+      font-family: var(--font-body);
+      font-weight: 800;
+      font-size: clamp(16px, 1.8vw, 22px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--fg);
+      margin-bottom: 12px;
+      text-wrap: balance;
+    }
+
+    .card-slot--featured .card-title,
+    .card-slot--lead .card-title {
+      font-size: clamp(22px, 2.5vw, 30px);
+    }
+
+    .card-synopsis {
+      display: none;
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.55;
+      text-wrap: pretty;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+    }
+
+    .card-slot--featured .card-synopsis,
+    .card-slot--lead .card-synopsis {
+      display: -webkit-box;
+      max-width: 68ch;
+      font-size: 14px;
+      -webkit-line-clamp: 2;
+    }
+
+    .card-detail {
+      display: inline-flex;
+      align-self: flex-start;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.35;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .card-detail--data {
+      max-width: 24ch;
+      color: var(--fg);
+      font-size: clamp(18px, 2.2vw, 30px);
+      line-height: 1.05;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .card-detail--stat strong {
+      display: block;
+      margin-bottom: 5px;
+      font-size: clamp(38px, 5vw, 68px);
+      line-height: 0.9;
+    }
+
+    .card-footer {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: end;
+      margin-top: auto;
+      padding-top: 24px;
+    }
+
+    .card-byline {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .card-author {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    .card-author::after { content: ' \00B7'; }
+
+    .card-slot--secondary .card-author::after,
+    .card-slot--wide .card-author::after { content: ''; }
+
+    .card-slot--secondary .card-read-time,
+    .card-slot--wide .card-read-time { display: none; }
+
+    .card-read-time {
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+
+    .card-link {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 0;
+      border-bottom: 0;
+      color: var(--fg);
+      font-size: 0;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .card-link span {
+      font-size: 22px;
+      transition: transform 0.25s ease;
+    }
+
+    .note-card:hover .card-title {
+      text-decoration: underline;
+      text-decoration-color: var(--accent);
+      text-underline-offset: 4px;
+    }
+
+    .note-card:hover .card-link span {
+      transform: translateX(3px);
+    }
+
+    .tools-section {
+      background: var(--accent-bg);
+      padding: 100px 5%;
+    }
+
+    .tools-title {
+      font-family: var(--font-body);
+      font-weight: 900;
+      font-size: clamp(40px, 7vw, 80px);
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: -0.03em;
+      margin-bottom: 50px;
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .tool-card {
+      border: 2px solid var(--accent);
+      padding: 30px 24px;
+      background: transparent;
+      transition: background 0.3s ease, color 0.3s ease;
+      color: var(--surface);
+    }
+
+    .tool-card:hover {
+      background: var(--accent);
+      color: var(--fg);
+    }
+
+    .tool-card:hover .tool-link {
+      color: var(--fg);
+    }
+
+    .tool-card:hover .tool-number {
+      color: var(--surface);
+    }
+
+    .tool-number {
+      font-family: var(--font-body);
+      font-weight: 900;
+      font-size: 36px;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .tool-card-title {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 18px;
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+
+    .tool-desc {
+      font-family: var(--font-body);
+      font-weight: 400;
+      font-size: 14px;
+      line-height: 1.5;
+      opacity: 0.8;
+      margin-bottom: 16px;
+    }
+
+    .tool-link {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--accent);
+      text-decoration: none;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .newsletter-section {
+      padding: 100px 5%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+      background: var(--surface);
+    }
+
+    .newsletter-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .newsletter-title {
+      font-family: var(--font-body);
+      font-weight: 900;
+      font-size: clamp(48px, 8vw, 96px);
+      text-transform: uppercase;
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      color: var(--fg);
+    }
+
+    .newsletter-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .newsletter-input {
+      font-family: var(--font-body);
+      font-size: 16px;
+      padding: 16px 20px;
+      border: 3px solid var(--fg);
+      background: var(--surface);
+      color: var(--fg);
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .newsletter-input::placeholder {
+      color: var(--muted);
+    }
+
+    .newsletter-input:focus {
+      border-color: var(--accent);
+    }
+
+    .newsletter-btn {
+      font-family: var(--font-body);
+      font-weight: 800;
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 16px 32px;
+      background: var(--accent);
+      color: var(--fg);
+      border: 3px solid var(--accent);
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .newsletter-btn:hover {
+      background: var(--fg);
+      color: var(--surface);
+      border-color: var(--fg);
+    }
+
+    footer {
+      background: var(--accent-bg);
+      color: var(--surface);
+      padding: 80px 5% 40px;
+    }
+
+    .footer-wordmark {
+      font-family: var(--font-body);
+      font-weight: 900;
+      font-size: clamp(48px, 8vw, 80px);
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      color: var(--surface);
+      margin-bottom: 50px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 40px;
+      margin-bottom: 50px;
+    }
+
+    .footer-col-title {
+      font-family: var(--font-body);
+      font-weight: 800;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 16px;
+      color: var(--accent);
+    }
+
+    .footer-col a {
+      display: block;
+      font-family: var(--font-body);
+      font-weight: 400;
+      font-size: 14px;
+      color: var(--surface);
+      text-decoration: none;
+      margin-bottom: 8px;
+      opacity: 0.7;
+      transition: opacity 0.2s;
+    }
+
+    .footer-col a:hover { opacity: 1; }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.15);
+      padding-top: 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-copy {
+      font-size: 13px;
+      opacity: 0.5;
+    }
+
+    .footer-social {
+      display: flex;
+      gap: 20px;
+    }
+
+    .footer-social a {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--surface);
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.6;
+      transition: opacity 0.2s;
+    }
+
+    .footer-social a:hover { opacity: 1; }
+
+    .spacer { height: 80px; }
+
+    @media (max-width: 959px) {
+      .tools-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .notes-grid {
+        grid-template-columns: repeat(6, 1fr);
+      }
+      .note-card {
+        grid-column: span 3 !important;
+      }
+      .card-slot--featured,
+      .card-slot--lead { grid-column: span 6 !important; }
+      .footer-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .newsletter-section {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .tools-grid {
+        grid-template-columns: 1fr;
+      }
+      .notes-grid {
+        grid-template-columns: 1fr;
+      }
+      .note-card {
+        grid-column: span 1 !important;
+      }
+      .card-synopsis,
+      .card-slot--compact .card-synopsis,
+      .card-slot--featured .card-synopsis,
+      .card-slot--lead .card-synopsis {
+        -webkit-line-clamp: unset;
+      }
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-logos {
+        flex-direction: column;
+        align-items: center;
+      }
+      .geo-1, .geo-2, .geo-3, .geo-4, .geo-5, .geo-6 {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <div class="sticky" id="sticky">
+    <div class="hero-content" id="heroContent">
+      <div class="hero-geo geo-circle geo-1"></div>
+      <div class="hero-geo geo-circle geo-2"></div>
+      <div class="hero-geo geo-3"></div>
+      <div class="hero-geo geo-rect geo-4"></div>
+      <div class="hero-geo geo-rect geo-5"></div>
+      <div class="hero-geo geo-rect geo-6"></div>
+
+      <div class="hero-title-wrapper" id="heroTitle">
+        <span class="hero-lab">LABORATORIO</span>
+        <span class="hero-de">de Periodismo</span>
+        <div class="hero-redlab">RedLab</div>
+        <div class="hero-gni">Google News Initiative</div>
+        <div class="hero-logos">
+          <div class="hero-logo">FOPEA</div>
+          <div class="hero-logo">Google News Initiative</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal" id="reveal">
+      <div class="reveal-inner">
+        <div class="section-title">Notas</div>
+        <div class="notes-grid">
+          <article class="note-card card-slot--featured" data-layout="featured">
+            <div class="card-img-wrap"><img class="card-img" src="https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=600&h=400&fit=crop" alt="Documentos financieros y una calculadora sobre un escritorio" loading="lazy"><div class="card-img-overlay"></div></div>
+            <div class="card-category">Investigación</div>
+            <div class="card-body">
+              <h3 class="card-title">La deuda invisible: cómo los municipios ocultaron gastos</h3>
+              <p class="card-synopsis">Doce municipios trasladaron compromisos fuera de sus balances públicos.</p>
+              <div class="card-footer"><div class="card-byline"><div class="card-author">Ana Lucía Rossi</div><div class="card-read-time">8 min de lectura</div></div><span class="card-link">Leer nota <span aria-hidden="true">→</span></span></div>
+            </div>
+          </article>
+          <article class="note-card card-slot--compact" data-layout="compact">
+            <div class="card-img-wrap"><img class="card-img" src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=400&h=300&fit=crop" alt="Retrato de una periodista" loading="lazy"><div class="card-img-overlay"></div></div>
+            <div class="card-category">Género</div>
+            <div class="card-body">
+              <h3 class="card-title">Mujeres en la sombra: periodismo desde los márgenes</h3>
+              <div class="card-footer"><div class="card-byline"><div class="card-author">Camila Herrera</div><div class="card-read-time">6 min de lectura</div></div><span class="card-link">Leer nota <span aria-hidden="true">→</span></span></div>
+            </div>
+          </article>
+          <article class="note-card card-slot--compact" data-layout="compact">
+            <div class="card-img-wrap"><img class="card-img" src="https://images.unsplash.com/photo-1589994965851-a8f479c573a9?w=400&h=300&fit=crop" alt="Balanza de la justicia en primer plano" loading="lazy"><div class="card-img-overlay"></div></div>
+            <div class="card-category">Derechos</div>
+            <div class="card-body">
+              <h3 class="card-title">El costo de la paciencia: justicia retrasada en América Latina</h3>
+              <div class="card-footer"><div class="card-byline"><div class="card-author">Martín Espinoza</div><div class="card-read-time">7 min de lectura</div></div><span class="card-link">Leer nota <span aria-hidden="true">→</span></span></div>
+            </div>
+          </article>
+          <article class="note-card card-slot--medium" data-layout="medium">
+            <div class="card-img-wrap"><img class="card-img" src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=500&h=350&fit=crop" alt="Estudiante escribiendo en un aula" loading="lazy"><div class="card-img-overlay"></div></div>
+            <div class="card-category">Educación</div>
+            <div class="card-body">
+              <h3 class="card-title">Aulas vacías: la crisis educativa post-pandemia</h3>
+              <div class="card-footer"><div class="card-byline"><div class="card-author">Laura Benítez</div><div class="card-read-time">5 min de lectura</div></div><span class="card-link">Leer nota <span aria-hidden="true">→</span></span></div>
+            </div>
+          </article>
+          <article class="note-card card-slot--medium" data-layout="medium">
+            <div class="card-img-wrap"><img class="card-img" src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=500&h=350&fit=crop" alt="Bosque atravesado por la luz del sol" loading="lazy"><div class="card-img-overlay"></div></div>
+            <div class="card-category">Medio Ambiente</div>
+            <div class="card-body">
+              <h3 class="card-title">Tierra en disputa: comunidades vs. corporaciones</h3>
+              <div class="card-footer"><div class="card-byline"><div class="card-author">Rodrigo Sánchez</div><div class="card-read-time">9 min de lectura</div></div><span class="card-link">Leer nota <span aria-hidden="true">→</span></span></div>
+            </div>
+          </article>
+          <article class="note-card card-slot--medium" data-layout="medium">
+            <div class="card-img-wrap"><img class="card-img" src="https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?w=500&h=350&fit=crop" alt="Edificio legislativo visto desde una plaza" loading="lazy"><div class="card-img-overlay"></div></div>
+            <div class="card-category">Política</div>
+            <div class="card-body">
+              <h3 class="card-title">Las redes del poder: lobbying corporativo en democracia</h3>
+              <div class="card-footer"><div class="card-byline"><div class="card-author">Valentina Ríos</div><div class="card-read-time">8 min de lectura</div></div><span class="card-link">Leer nota <span aria-hidden="true">→</span></span></div>
+            </div>
+          </article>
+          <article class="note-card card-slot--compact" data-layout="compact">
+            <div class="card-img-wrap"><img class="card-img" src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400&h=300&fit=crop" alt="Personas trabajando frente a una computadora portátil" loading="lazy"><div class="card-img-overlay"></div></div>
+            <div class="card-category">Salud</div>
+            <div class="card-body">
+              <h3 class="card-title">Salud mental: el tabú que explota en las redacciones</h3>
+              <p class="card-detail">Entrevista</p>
+              <div class="card-footer"><div class="card-byline"><div class="card-author">Federico Morales</div><div class="card-read-time">6 min de lectura</div></div><span class="card-link">Leer nota <span aria-hidden="true">→</span></span></div>
+            </div>
+          </article>
+          <article class="note-card card-slot--lead" data-layout="lead">
+            <div class="card-img-wrap"><img class="card-img" src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=900&h=500&fit=crop" alt="Panel digital con gráficos y datos" loading="lazy"><div class="card-img-overlay"></div></div>
+            <div class="card-category">Tecnología</div>
+            <div class="card-body">
+              <h3 class="card-title">Datos abiertos, decisiones cerradas</h3>
+              <p class="card-detail card-detail--data">6 de cada 10 organismos publican información incompleta.</p>
+              <div class="card-footer"><div class="card-byline"><div class="card-author">Isabela Fernández</div><div class="card-read-time">10 min de lectura</div></div><span class="card-link">Leer nota <span aria-hidden="true">→</span></span></div>
+            </div>
+          </article>
+          <article class="note-card card-slot--secondary" data-layout="secondary">
+            <div class="card-img-wrap"><img class="card-img" src="https://images.unsplash.com/photo-1532375810709-75b1da00537c?w=500&h=350&fit=crop" alt="Manifestación ciudadana en una plaza" loading="lazy"><div class="card-img-overlay"></div></div>
+            <div class="card-category">Derechos</div>
+            <div class="card-body">
+              <h3 class="card-title">El precio del progreso: desplazamientos forzados</h3>
+              <p class="card-detail card-detail--data card-detail--stat"><strong>+18.000</strong> personas desplazadas en cinco años</p>
+              <div class="card-footer"><div class="card-byline"><div class="card-author">Diego Acuña</div><div class="card-read-time">7 min de lectura</div></div><span class="card-link">Leer nota <span aria-hidden="true">→</span></span></div>
+            </div>
+          </article>
+          <article class="note-card card-slot--wide" data-layout="wide">
+            <div class="card-img-wrap"><img class="card-img" src="./public/caso9/juez.jpg" alt="Juez entrevistado para una investigación periodística" loading="lazy"><div class="card-img-overlay"></div></div>
+            <div class="card-category">Ética</div>
+            <div class="card-body">
+              <h3 class="card-title">Cámaras ocultas: la ética del periodismo encubierto</h3>
+              <p class="card-detail">Análisis &middot; interés público</p>
+              <div class="card-footer"><div class="card-byline"><div class="card-author">Luciana Vargas</div><div class="card-read-time">6 min de lectura</div></div><span class="card-link">Leer nota <span aria-hidden="true">→</span></span></div>
+            </div>
+          </article>
+          <article class="note-card card-slot--medium" data-layout="medium">
+            <div class="card-img-wrap"><img class="card-img" src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=500&h=350&fit=crop" alt="Equipo reunido en una sala de trabajo" loading="lazy"><div class="card-img-overlay"></div></div>
+            <div class="card-category">Investigación</div>
+            <div class="card-body">
+              <h3 class="card-title">Agua contaminada: un escándalo silencioso</h3>
+              <div class="card-footer"><div class="card-byline"><div class="card-author">Fernando Rojas</div><div class="card-read-time">8 min de lectura</div></div><span class="card-link">Leer nota <span aria-hidden="true">→</span></span></div>
+            </div>
+          </article>
+          <article class="note-card card-slot--medium" data-layout="medium">
+            <div class="card-img-wrap"><img class="card-img" src="https://images.unsplash.com/photo-1531482615713-2afd69097998?w=500&h=350&fit=crop" alt="Personas colaborando alrededor de una computadora" loading="lazy"><div class="card-img-overlay"></div></div>
+            <div class="card-category">Tecnología</div>
+            <div class="card-body">
+              <h3 class="card-title">La brecha digital no es solo tecnología</h3>
+              <div class="card-footer"><div class="card-byline"><div class="card-author">Carolina Pineda</div><div class="card-read-time">5 min de lectura</div></div><span class="card-link">Leer nota <span aria-hidden="true">→</span></span></div>
+            </div>
+          </article>
+          <article class="note-card card-slot--medium" data-layout="medium">
+            <div class="card-img-wrap"><img class="card-img" src="https://images.unsplash.com/photo-1575936123452-b67c3203c357?w=500&h=350&fit=crop" alt="Fotografías y negativos conservados en un archivo" loading="lazy"><div class="card-img-overlay"></div></div>
+            <div class="card-category">Memoria</div>
+            <div class="card-body">
+              <h3 class="card-title">Memoria rota: los archivos del terrorismo de Estado</h3>
+              <div class="card-footer"><div class="card-byline"><div class="card-author">Andrés Quiroga</div><div class="card-read-time">9 min de lectura</div></div><span class="card-link">Leer nota <span aria-hidden="true">→</span></span></div>
+            </div>
+          </article>
+          <article class="note-card card-slot--featured" data-layout="featured">
+            <div class="card-img-wrap"><img class="card-img" src="https://images.unsplash.com/photo-1509099836639-18ba1795216d?w=600&h=400&fit=crop" alt="Grupo de niñas y niños reunidos al aire libre" loading="lazy"><div class="card-img-overlay"></div></div>
+            <div class="card-category">Migración</div>
+            <div class="card-body">
+              <h3 class="card-title">Frontera sur: historias desde la línea</h3>
+              <p class="card-synopsis">Cuatro pasos fronterizos narrados por quienes viven, trabajan y se desplazan entre ambos lados.</p>
+              <div class="card-footer"><div class="card-byline"><div class="card-author">María del Carmen Díaz</div><div class="card-read-time">7 min de lectura</div></div><span class="card-link">Leer nota <span aria-hidden="true">→</span></span></div>
+            </div>
+          </article>
+          <article class="note-card card-slot--compact" data-layout="compact">
+            <div class="card-img-wrap"><img class="card-img" src="https://images.unsplash.com/photo-1504711434969-e33886168d8c?w=400&h=300&fit=crop" alt="Diarios impresos saliendo de una rotativa" loading="lazy"><div class="card-img-overlay"></div></div>
+            <div class="card-category">Medios</div>
+            <div class="card-body">
+              <h3 class="card-title">El monopolio mediático y la democracia</h3>
+              <div class="card-footer"><div class="card-byline"><div class="card-author">Santiago Peralta</div><div class="card-read-time">6 min de lectura</div></div><span class="card-link">Leer nota <span aria-hidden="true">→</span></span></div>
+            </div>
+          </article>
+          <article class="note-card card-slot--compact" data-layout="compact">
+            <div class="card-img-wrap"><img class="card-img" src="https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=400&h=300&fit=crop" alt="Periodista trabajando con una cámara de video" loading="lazy"><div class="card-img-overlay"></div></div>
+            <div class="card-category">Libertad</div>
+            <div class="card-body">
+              <h3 class="card-title">Periodismo en peligro: 2025 en números</h3>
+              <div class="card-footer"><div class="card-byline"><div class="card-author">Elena Gutiérrez</div><div class="card-read-time">5 min de lectura</div></div><span class="card-link">Leer nota <span aria-hidden="true">→</span></span></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="spacer"></div>
+
+<section class="tools-section">
+  <div class="tools-title">Herramientas</div>
+  <div class="tools-grid">
+    <div class="tool-card">
+      <div class="tool-number">01</div>
+      <div class="tool-card-title">Guía de Investigación</div>
+      <div class="tool-desc">Recursos para periodistas de investigación</div>
+      <a href="#" class="tool-link">Acceder &rarr;</a>
+    </div>
+    <div class="tool-card">
+      <div class="tool-number">02</div>
+      <div class="tool-card-title">Formato de Datos</div>
+      <div class="tool-desc">Plantillas y bases de datos abiertas</div>
+      <a href="#" class="tool-link">Acceder &rarr;</a>
+    </div>
+    <div class="tool-card">
+      <div class="tool-number">03</div>
+      <div class="tool-card-title">Red de Contactos</div>
+      <div class="tool-desc">Conectá con otros laboratoristas</div>
+      <a href="#" class="tool-link">Acceder &rarr;</a>
+    </div>
+    <div class="tool-card">
+      <div class="tool-number">04</div>
+      <div class="tool-card-title">Convocatoria Abierta</div>
+      <div class="tool-desc">Participá del próximo ciclo</div>
+      <a href="#" class="tool-link">Acceder &rarr;</a>
+    </div>
+  </div>
+</section>
+
+<section class="newsletter-section">
+  <div class="newsletter-text">
+    <div class="newsletter-title">MANTENETE<br>/AL DÍA</div>
+  </div>
+  <form class="newsletter-form" onsubmit="return false;">
+    <input class="newsletter-input" type="email" placeholder="tu@email.com" aria-label="Email">
+    <button class="newsletter-btn" type="submit">Suscribirse</button>
+  </form>
+</section>
+
+<footer>
+  <div class="footer-wordmark">RedLab</div>
+  <div class="footer-grid">
+    <div class="footer-col">
+      <div class="footer-col-title">Programa</div>
+      <a href="#">Sobre RedLab</a>
+      <a href="#">Convocatorias</a>
+      <a href="#">Investigaciones</a>
+      <a href="#">Publicaciones</a>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Herramientas</div>
+      <a href="#">Guía de Investigación</a>
+      <a href="#">Formato de Datos</a>
+      <a href="#">Red de Contactos</a>
+      <a href="#">Convocatoria Abierta</a>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Aliados</div>
+      <a href="#">FOPEA</a>
+      <a href="#">Google News Initiative</a>
+      <a href="#">Medios asociados</a>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Contacto</div>
+      <a href="#">redlab@fopea.org</a>
+      <a href="#">Prensa</a>
+      <a href="#">Colaboraciones</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">&copy; 2025 RedLab — Laboratorio de Periodismo. FOPEA + Google News Initiative.</div>
+    <div class="footer-social">
+      <a href="#">Twitter</a>
+      <a href="#">Instagram</a>
+      <a href="#">LinkedIn</a>
+      <a href="#">YouTube</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var stage = document.getElementById('stage');
+  var heroTitle = document.getElementById('heroTitle');
+  var reveal = document.getElementById('reveal');
+  var revealInner = reveal.querySelector('.reveal-inner');
+  var cards = document.querySelectorAll('.note-card');
+  var introDistance = 0;
+  var notesDistance = 0;
+
+  function measure() {
+    var viewportHeight = window.innerHeight;
+
+    // Give the hero/reveal animation its own scroll segment, then reserve
+    // one browser-scroll pixel for every pixel of notes content.
+    introDistance = viewportHeight * 2.5;
+    notesDistance = Math.max(0, revealInner.scrollHeight - viewportHeight);
+    stage.style.height = (viewportHeight + introDistance + notesDistance) + 'px';
+  }
+
+  function track(p, stops, values) {
+    if (p <= stops[0]) return values[0];
+    var n = stops.length;
+    if (p >= stops[n - 1]) return values[n - 1];
+    for (var i = 0; i < n - 1; i++) {
+      if (p >= stops[i] && p <= stops[i + 1]) {
+        var t = (p - stops[i]) / (stops[i + 1] - stops[i]);
+        return values[i] + (values[i + 1] - values[i]) * t;
+      }
+    }
+    return values[n - 1];
+  }
+
+  function clamp(val, min, max) {
+    return Math.max(min, Math.min(max, val));
+  }
+
+  function frame() {
+    var rect = stage.getBoundingClientRect();
+    var scrollLen = stage.offsetHeight - window.innerHeight;
+    var scrolled = clamp(-rect.top, 0, scrollLen);
+    var s = introDistance > 0 ? clamp(scrolled / introDistance, 0, 1) : 1;
+    var notesScrolled = clamp(scrolled - introDistance, 0, notesDistance);
+
+    heroTitle.style.transform =
+      'scale(' + track(s, [0, 0.2], [1, 0.8]) + ') rotate(' + track(s, [0, 0.2], [0, -2]) + 'deg)';
+    heroTitle.style.opacity = track(s, [0, 0.15, 0.25], [1, 1, 0]);
+
+    var wipe = track(s, [0.05, 0.25], [0, 120]);
+    reveal.style.clipPath =
+      'polygon(0 0, ' + wipe + '% 0, ' + (wipe - 25) + '% 100%, 0 100%)';
+    revealInner.style.transform = 'translate3d(0, ' + (-notesScrolled) + 'px, 0)';
+
+    cards.forEach(function (card, i) {
+      var delay = i * 0.015;
+      var cardP = clamp((s - 0.2 - delay) / 0.3, 0, 1);
+      var ease = cardP * cardP * (3 - 2 * cardP);
+      var dir = i % 4;
+      var tx = dir === 0 ? -80 * (1 - ease) : dir === 1 ? 80 * (1 - ease) : 0;
+      var ty = dir === 2 ? -80 * (1 - ease) : dir === 3 ? 80 * (1 - ease) : 0;
+      card.style.opacity = ease;
+      card.style.transform = 'translate(' + tx + 'px, ' + ty + 'px)';
+    });
+
+    requestAnimationFrame(frame);
+  }
+
+  measure();
+  window.addEventListener('load', measure);
+  window.addEventListener('resize', measure, { passive: true });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(measure);
+  }
+
+  requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>
